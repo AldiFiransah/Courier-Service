@@ -1,0 +1,39 @@
+.root {
+    -fx-base: #124D59;
+    -fx-background: #0A3039;
+    -fx-control-inner-background: #0E3A45;
+    -fx-text-box-border: #24606C;
+    -fx-accent: #22B5BA;
+    -fx-focus-color: #8DE5DA;
+    -fx-faint-focus-color: #22B5BA33;
+    -fx-light-text-color: #FFFFFF;
+    -fx-dark-text-color: #06242B;
+}
+
+.text-input {
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: #C4E4EA;
+    -fx-highlight-fill: #8DE5DA;
+    -fx-highlight-text-fill: #06242B;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #0A3039;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: #F2FBFF;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #0A3039, #368D97, #176370;
+}
+
+.list-view .list-cell:filled:selected {
+    -fx-background-color: #8DE5DA;
+    -fx-text-fill: #06242B;
+}
+
+.combo-box-popup .list-cell:filled:hover {
+    -fx-text-fill: #06242B;
+}

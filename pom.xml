@@ -10,7 +10,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
-        <exec.mainClass>com.kampus.courierservice.CourierService</exec.mainClass>
+        <exec.mainClass>com.kampus.courierservice.Launcher</exec.mainClass>
     </properties>
 
     <dependencies>
@@ -34,7 +34,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.kampus.CourierServices.Launcer</mainClass>
+                    <mainClass>com.kampus.courierservice.Launcher</mainClass>
                 </configuration>
             </plugin>
         </plugins>

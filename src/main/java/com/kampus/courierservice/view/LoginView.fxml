@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" spacing="12" prefWidth="420" prefHeight="320" stylesheets="@CourierColors.css" style="-fx-background-color: radial-gradient(center 6% 96%, radius 108%, #22B5BA 0%, #126471 35%, #0B404D 67%, #06242B 100%);"
+    xmlns="http://javafx.com/javafx/21"
+    xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.kampus.courierservice.controller.LoginController">
+
+    <Label text="NGAWI HUB" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+    <Label text="Login Administrator" style="-fx-text-fill: #E7F8FB;"/>
+
+    <TextField fx:id="tfUsername" promptText="Username" maxWidth="240"/>
+    <PasswordField fx:id="pfPassword" promptText="Password" maxWidth="240"/>
+
+    <HBox alignment="CENTER" spacing="10">
+        <Button text="Masuk" defaultButton="true" onAction="#handleLogin" style="-fx-background-color: #22B5BA; -fx-text-fill: #06242B;"/>
+        <Button text="Reset" cancelButton="true" onAction="#handleReset" style="-fx-background-color: #124D59; -fx-text-fill: #FFFFFF;"/>
+    </HBox>
+</VBox>
