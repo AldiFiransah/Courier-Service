@@ -62,3 +62,5 @@ Jika muncul `Location is not set` saat membuka aplikasi, periksa lokasi ketiga r
 - **`log_kirim.txt`** menyimpan riwayat transaksi pengiriman. Setiap pengiriman yang berhasil menambahkan satu entri.
 
 Kedua file dibuat di direktori kerja aplikasi, biasanya folder yang berisi `pom.xml` saat dijalankan melalui Maven.
+
+Dibuat dengan ☕ dan 🎶
