@@ -1,66 +1,129 @@
-# CourierService
+# Sistem Manajemen Toko Komputer (JavaFX MVC)
 
-CourierService adalah aplikasi desktop untuk mengelola paket, pelanggan, dan pengiriman di Ngawi Hub. Project ini dibuat untuk praktikum Pemrograman Berorientasi Objek dan demo UAP dengan JavaFX, FXML, Maven, dan pola MVC.
+## Pengenalan Aplikasi
 
-## Fitur
+Proyek yang saya presentasikan hari ini adalah **Sistem Manajemen Toko Komputer** berbasis JavaFX dengan arsitektur **Model-View-Controller (MVC)**. Aplikasi ini merupakan hasil pengembangan bertahap selama praktikum, mulai dari pembuatan class dasar, pewarisan, koleksi data, penyimpanan file, hingga antarmuka grafis.
 
-| Bagian | Yang bisa dilakukan |
-| --- | --- |
-| **Manajemen Paket** | Tambah paket Reguler, Express, Same Day, atau Internasional. Cari paket berdasarkan ID pelanggan, resi, atau nama paket, klik ganda untuk membuka detail, dan hapus paket terpilih. |
-| **Manajemen Pelanggan** | Daftarkan pelanggan baru dengan validasi format ID dan email. Sistem menolak ID yang sudah terdaftar. |
-| **Pengiriman & Log** | Proses pengiriman dengan ID pelanggan yang sesuai, lihat struk dan status paket, serta baca riwayat pengiriman. |
+Secara fungsi, aplikasi ini digunakan operator toko untuk mengelola stok unit komputer—baik **Laptop** maupun **PC Desktop**—mendaftarkan data pelanggan, serta mencatat transaksi penjualan ke dalam file penyimpanan lokal.
 
-## Menjalankan aplikasi
+Untuk menjaga prinsip **Separation of Concerns**, kode program saya pisahkan ke dalam empat paket utama:
+- **Pertama, paket `model`** yang menyimpan data dan seluruh aturan bisnis toko secara murni tanpa ketergantungan pada library JavaFX.
+- **Kedua, paket `view` dan berkas `FXML`** yang mengatur tampilan antarmuka serta dialog peringatan.
+- **Ketiga, paket `controller`** yang menghubungkan aksi pengguna di layar ke pengolahan data di model.
+- **Keempat, paket `test`** yang berisi pengujian otomatis untuk memastikan logika di lapisan model berjalan benar.
 
-**Prasyarat** · JDK 25 atau lebih baru dan Maven. Dependensi JavaFX 26 diatur di [`pom.xml`](pom.xml).
+---
 
-1. Buka folder project di NetBeans atau clone repositori dan masuk ke foldernya.
+## Fitur Utama Aplikasi
 
+1. **Otentikasi Operator (`LoginView.fxml`):**
+   - Validasi kredensial operator dengan penanganan event keyboard (`Enter` untuk masuk dan `ESC` untuk membersihkan seluruh kolom input).
+2. **Manajemen Unit Komputer (`Tab Manajemen Unit`):**
+   - Form input dinamis yang menyesuaikan jenis perangkat (**Baterai (Wh)** untuk *Laptop* dan **Tipe Casing** untuk *PC Desktop*).
+   - Validasi input form lengkap dengan penanda bingkai merah dan dialog peringatan.
+   - Pencarian langsung (*live search*), pencarian nama tepat (*exact search*), dialog detail unit saat klik ganda (`MouseEvent`), fitur **Upgrade RAM** (`ChoiceDialog`), serta konfirmasi penghapusan unit.
+3. **Manajemen Pelanggan (`Tab Manajemen Pelanggan`):**
+   - Pendaftaran pelanggan baru dengan validasi format ID (`P01`–`P9999`) dan format email berbasis Regex.
+   - Pencegahan duplikasi ID Pelanggan secara otomatis di lapisan Model.
+4. **Transaksi Penjualan & Persistensi Data (`Tab Penjualan & Log`):**
+   - Pencatatan riwayat transaksi secara *append* ke berkas teks `log_transaksi.txt`.
+   - Penyimpanan dan pemuatan seluruh objek inventaris dan pelanggan secara biner ke berkas `data_toko.dat` (mendukung shortcut global `Ctrl + S` serta konfirmasi simpan otomatis saat jendela ditutup).
+
+---
+
+## Demonstrasi Fitur Aplikasi
+
+1. **Halaman Login & Perpindahan Scene:**
+   - Dimulai dari halaman **Login Operator** yang diatur oleh `LoginView.fxml` dan `LoginController`. Saat tombol `ESC` ditekan, seluruh kolom input otomatis dibersihkan. Operator masuk menggunakan akun `aldi` dan password `aldi0403`.
+   - Setelah login berhasil, kelas utama `Sistem_Toko_Komputer` memuat tampilan dashboard menggunakan `FXMLLoader` non-statis dan mengirimkan satu objek `TokoKomputer` ke dalam `DashboardController` melalui mekanisme **Dependency Injection** lewat method `initData()` agar seluruh halaman menggunakan sumber data yang sama.
+2. **Tab Manajemen Unit (Inheritance, Polymorphism, & Validasi):**
+   - Pada tab **Manajemen Unit**, diterapkan konsep **Inheritance** di mana kelas induk `Komputer` diturunkan menjadi dua subclass, yaitu `Laptop` dan `PCDesktop`. Saat memilih **Laptop**, kolom input berubah menjadi **Baterai (Wh)**, sedangkan saat memilih **PC Desktop**, kolomnya berubah menjadi **Tipe Casing**.
+   - Jika tombol **Tambah Unit** ditekan dalam keadaan kosong, sistem memvalidasi input dan menandai kolom wajib dengan bingkai merah beserta pesan kesalahannya.
+   - Saat data unit valid ditambahkan, unit tersimpan ke dalam `ArrayList<Komputer>` di lapisan Model dan tampil di `ListView` sebelah kanan menggunakan **Polymorphism** (override `getInfoTeks()`). Operator juga dapat melakukan pencarian langsung (*live search*), klik ganda baris unit (`MouseEvent`) untuk melihat detail lengkap, serta menambah kapasitas memori melalui tombol **Upgrade RAM** (`ChoiceDialog`) yang menerapkan kontrak interface `DapatDiupgrade`.
+3. **Tab Manajemen Pelanggan (`HashMap` & Aturan Bisnis):**
+   - Pada tab **Manajemen Pelanggan**, data pelanggan disimpan di lapisan Model menggunakan `HashMap<String, Pelanggan>` dengan ID Pelanggan sebagai kuncinya.
+   - Konstruktor `Pelanggan` memvalidasi format ID dan email menggunakan Regex, sementara lapisan Model (`TokoKomputer`) langsung menolak apabila operator mencoba mendaftarkan ID Pelanggan yang duplikat.
+4. **Tab Penjualan & Log serta Simpan Data (File I/O & Serialization):**
+   - Pada tab **Penjualan & Log**, saat transaksi diproses, objek `TransaksiPenjualan` mengaktifkan garansi unit melalui interface `DapatGaransi` dan menuliskan struk riwayat transaksi ke dalam berkas teks `log_transaksi.txt` menggunakan `FileWriter` di dalam blok `try-with-resources`.
+   - Untuk menyimpan seluruh perubahan data agar tidak hilang saat aplikasi ditutup, operator dapat menekan shortcut `Ctrl + S` atau tombol **Simpan (.dat)**. Seluruh koleksi unit dan pelanggan diserialisasi ke berkas biner `data_toko.dat` menggunakan `ObjectOutputStream`, sehingga ketika aplikasi dibuka kembali, seluruh data terakhir dimuat ulang secara otomatis.
+
+---
+
+## Struktur Paket Proyek
+
+```text
+Sistem_Toko_Komputer/
+├── pom.xml
+├── README.md
+└── src/
+    ├── main/
+    │   ├── java/com/mycompany/sistem_toko_komputer/
+    │   │   ├── Launcher.java
+    │   │   ├── Sistem_Toko_Komputer.java
+    │   │   ├── controller/
+    │   │   │   ├── DashboardController.java
+    │   │   │   └── LoginController.java
+    │   │   ├── model/
+    │   │   │   ├── DapatDiupgrade.java
+    │   │   │   ├── DapatGaransi.java
+    │   │   │   ├── Komputer.java
+    │   │   │   ├── Laptop.java
+    │   │   │   ├── LayananService.java
+    │   │   │   ├── PCDesktop.java
+    │   │   │   ├── Pelanggan.java
+    │   │   │   ├── ProdukTidakDitemukanException.java
+    │   │   │   ├── TokoKomputer.java
+    │   │   │   └── TransaksiPenjualan.java
+    │   │   └── view/
+    │   │       └── DialogHelper.java
+    │   └── resources/fxml/
+    │       ├── DashboardView.fxml
+    │       └── LoginView.fxml
+    └── test/java/com/mycompany/sistem_toko_komputer/test/
+        └── ModelTest.java
+```
+
+---
+
+## Penerapan Konsep PBO
+
+- **Encapsulation:** Atribut entitas menggunakan modifier `private`/`protected` dengan validasi pada konstruktor, serta koleksi dikembalikan melalui `Collections.unmodifiableList(...)` agar tidak dapat dimodifikasi langsung dari luar Model.
+- **Inheritance:** Kelas abstrak `Komputer` diturunkan menjadi `Laptop` dan `PCDesktop`.
+- **Polymorphism:** Override method `getInfoTeks()` dan `hitungBiayaPerawatan()` pada `Laptop` dan `PCDesktop`, serta penerapan interface `DapatDiupgrade` dan `DapatGaransi`.
+- **Composition:** Kelas `TokoKomputer` memiliki komponen objek `LayananService`.
+- **Exception Handling:** Penanganan `NumberFormatException`, `IllegalArgumentException`, `IOException`, serta *custom checked exception* `ProdukTidakDitemukanException`.
+- **File I/O & Serialization:** Serialisasi objek biner ke `data_toko.dat` (`ObjectOutputStream` / `ObjectInputStream`) dan pencatatan log teks ke `log_transaksi.txt` (`FileWriter` / `Scanner`) menggunakan blok `try-with-resources`.
+
+---
+
+## Prasyarat & Cara Menjalankan
+
+### Prasyarat Sistem
+- **Java Development Kit (JDK):** JDK 17 atau JDK 21
+- **Apache Maven:** Versi 3.8 atau lebih baru
+- **JavaFX SDK / Maven Plugin:** Terkonfigurasi otomatis di `pom.xml`
+
+### Langkah Eksekusi via Terminal
+1. **Kompilasi proyek dan unduh dependensi:**
    ```bash
-   git clone https://github.com/NabilMShandy/Courier-Service.git
-   cd Courier-Service
+   mvn clean test-compile
    ```
 
-2. Siapkan resource JavaFX. Pada struktur repo saat ini, pindahkan `LoginView.fxml`, `DashboardView.fxml`, dan `CourierColors.css` dari `src/main/java/com/kampus/courierservice/view/` ke folder berikut agar Maven menyertakannya saat build.
+2. **Menjalankan Unit & Integration Test (`ModelTest` dengan `-ea`):**
+   - **Linux / macOS:**
+     ```bash
+     java -ea -cp target/test-classes:target/classes com.mycompany.sistem_toko_komputer.test.ModelTest
+     ```
+   - **Windows:**
+     ```bash
+     java -ea -cp target/test-classes;target/classes com.mycompany.sistem_toko_komputer.test.ModelTest
+     ```
 
-   ```text
-   src/main/resources/com/kampus/courierservice/view/
-   ├── LoginView.fxml
-   ├── DashboardView.fxml
-   └── CourierColors.css
-   ```
-
-3. Dari folder yang berisi `pom.xml`, jalankan aplikasi melalui Maven.
-
+3. **Menjalankan Aplikasi GUI JavaFX:**
    ```bash
-   mvn clean javafx:run
+   mvn javafx:run
    ```
 
-4. Masuk menggunakan akun demo dengan username **`admin`** dan password **`676767`**.
-
-Jika muncul `Location is not set` saat membuka aplikasi, periksa lokasi ketiga resource pada langkah 2.
-
-## Alur demo
-
-1. Daftarkan pelanggan dengan ID `P001`.
-2. Tambahkan paket Reguler untuk `P001` dengan resi `DEMO001`. Klik ganda pada paket untuk melihat detailnya.
-3. Proses paket tersebut di tab **Pengiriman & Log**. Tunjukkan struk dan status **Sedang Dikirim Kurir**.
-4. Klik **Simpan (.dat)** atau tekan **Ctrl+S**. Tutup aplikasi dengan konfirmasi simpan, lalu buka kembali untuk menunjukkan bahwa data dan status paket termuat kembali.
-
-## Arsitektur MVC
-
-| Komponen | Tanggung jawab | Kode |
-| --- | --- | --- |
-| **Model** | `Paket` dan `Pelanggan` mewakili data yang dapat diserialisasi. `SistemEkspedisi` mengelola koleksi, aturan bisnis, dan File I/O. | [Paket](src/main/java/com/kampus/courierservice/model/Paket.java) · [Pelanggan](src/main/java/com/kampus/courierservice/Pelanggan.java) · [SistemEkspedisi](src/main/java/com/kampus/courierservice/model/SistemEkspedisi.java) |
-| **View** | FXML mendefinisikan struktur tampilan. `fx:controller`, `fx:id`, dan `onAction` menghubungkan tampilan dengan controller. | [Login](src/main/java/com/kampus/courierservice/view/LoginView.fxml) · [Dashboard](src/main/java/com/kampus/courierservice/view/DashboardView.fxml) |
-| **Controller** | Membaca input, memanggil model, dan memperbarui daftar, status, serta dialog. | [LoginController](src/main/java/com/kampus/courierservice/controller/LoginController.java) · [DashboardController](src/main/java/com/kampus/courierservice/controller/DashboardController.java) |
-| **Titik masuk** | `Launcher` menjalankan `MainApp`. `MainApp` memuat data dan FXML, mengambil controller lewat `loader.getController()`, lalu menyerahkan model dengan `initData(...)`. | [Launcher](src/main/java/com/kampus/courierservice/Launcher.java) · [MainApp](src/main/java/com/kampus/courierservice/MainApp.java) |
-
-## Penyimpanan data
-
-- **`data_ekspedisi_mvc.dat`** menyimpan daftar paket dan pelanggan lewat Java Serialization. Aplikasi membaca file ini saat dibuka dan menyimpannya dari tombol **Simpan**, **Ctrl+S**, atau saat pengguna mengonfirmasi logout atau penutupan aplikasi.
-- **`log_kirim.txt`** menyimpan riwayat transaksi pengiriman. Setiap pengiriman yang berhasil menambahkan satu entri.
-
-Kedua file dibuat di direktori kerja aplikasi, biasanya folder yang berisi `pom.xml` saat dijalankan melalui Maven.
-
-Dibuat dengan ☕ dan 🎶
+### Kredensial Login Default
+- **Username:** `aldi`
+- **Password:** `aldi0403`
