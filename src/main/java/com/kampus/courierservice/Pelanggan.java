@@ -21,8 +21,6 @@ public class Pelanggan implements Serializable{
     private String emailPelanggan;
 
     private static final long serialVersionUID = 1L;
-
-
     
     // Constructor lama tetap dipertahankan (Overloading)
     public Pelanggan(String idPelanggan, String namaPelanggan){
