@@ -1,4 +1,4 @@
-# CourierService — Ngawi Hub
+# CourierService
 
 CourierService adalah aplikasi desktop untuk mengelola paket, pelanggan, dan pengiriman di Ngawi Hub. Project ini dibuat untuk praktikum Pemrograman Berorientasi Objek dan demo UAP dengan JavaFX, FXML, Maven, dan pola MVC.
 
